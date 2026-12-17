@@ -35,6 +35,7 @@ docker-compose.override.yml
 /mqtt-data/
 /speedtest-tracker/
 /wg-easy/
+/dispatcharr/
 
 # Symlinks to host data paths (machine-specific)
 /grafana
@@ -57,3 +58,8 @@ home_server.zip
 /backup-config/backrest/
 /backup-config/rclone/
 /backup-config/restore/
+
+# Home digest local state and secrets
+/home-digest/data/
+/home-digest/__pycache__/
+/home-digest/.env

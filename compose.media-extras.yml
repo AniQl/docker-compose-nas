@@ -1,10 +1,11 @@
 # Media extras
-# Services: Cleanuparr, Huntarr, Cross-Seed, Stalled-Download-Cleaner
+# Services: Cleanuparr, Huntarr, Cross-Seed, Stalled-Download-Cleaner, Dispatcharr
 #
-# All services here are profile-gated.
-# Enable them by adding to COMPOSE_PROFILES in .env.
+# Profile-gated services: Cleanuparr, Cross-Seed, Stalled-Download-Cleaner.
+# Enable them by adding the profile name to COMPOSE_PROFILES in .env. Dispatcharr is always-on.
 #
 # Note: autobrr is now managed by the upstream base docker-compose.yml
+# Dispatcharr uses TIMEZONE and BASE_HOSTNAME from .env.
 #
 # Required .env vars:
 #   HUNTARR_HOSTNAME       — subdomain for Huntarr (e.g. huntarr.example.com)
@@ -58,6 +59,30 @@ services:
     command: daemon
     profiles:
       - cross-seed
+
+  dispatcharr:
+    image: ghcr.io/dispatcharr/dispatcharr:latest
+    container_name: dispatcharr
+    restart: unless-stopped
+    ports:
+      - "9191:9191"
+    environment:
+      - TZ=${TIMEZONE}
+      - DISPATCHARR_TRUSTED_PROXIES=172.19.0.0/16
+    volumes:
+      - ${CONFIG_ROOT:-.}/dispatcharr:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.dispatcharr.rule=Host(`dispatcharr.${BASE_HOSTNAME}`)
+      - traefik.http.routers.dispatcharr.tls=true
+      - traefik.http.routers.dispatcharr.tls.certresolver=myresolver
+      - traefik.http.services.dispatcharr.loadbalancer.server.port=9191
+      - homepage.group=Media
+      - homepage.name=Dispatcharr
+      - homepage.icon=dispatcharr.png
+      - homepage.href=https://dispatcharr.${BASE_HOSTNAME}
+      - homepage.description=IPTV management
+      - homepage.weight=8
 
   stalled-download-cleaner:
     build: https://github.com/MattDGTL/sonarr-radarr-queue-cleaner.git
