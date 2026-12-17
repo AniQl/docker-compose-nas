@@ -35,6 +35,7 @@ docker-compose.override.yml
 /mqtt-data/
 /speedtest-tracker/
 /wg-easy/
+/dispatcharr/
 
 # Symlinks to host data paths (machine-specific)
 /grafana
