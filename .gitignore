@@ -63,3 +63,7 @@ home_server.zip
 /home-digest/data/
 /home-digest/__pycache__/
 /home-digest/.env
+
+# ARTEX runtime data and keys
+/artex/data/
+/artex/keys/
