@@ -89,6 +89,7 @@ services:
       - ${CONFIG_ROOT:-.}/artex/keys:/app/keys
     labels:
       traefik.enable: "true"
+      traefik.docker.network: "docker-compose-nas"
       traefik.http.routers.artex.rule: "Host(`artex.${BASE_HOSTNAME}`)"
       traefik.http.routers.artex.entrypoints: "web-secure"
       traefik.http.routers.artex.tls: "true"
