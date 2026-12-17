@@ -1,7 +1,7 @@
 # Media extras
 # Services: Cleanuparr, Huntarr, Cross-Seed, Stalled-Download-Cleaner
 #
-# All services here are profile-gated (except stalled-download-cleaner).
+# All services here are profile-gated.
 # Enable them by adding to COMPOSE_PROFILES in .env.
 #
 # Note: autobrr is now managed by the upstream base docker-compose.yml
@@ -69,3 +69,5 @@ services:
       RADARR_URL: "http://radarr:7878/radarr"
       RADARR_API_KEY: "${RADARR_API_KEY}"
       API_TIMEOUT: "6000"
+    profiles:
+      - legacy-cleaner
