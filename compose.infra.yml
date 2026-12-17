@@ -98,6 +98,8 @@ services:
   frigate:
     image: ghcr.io/blakeblackshear/frigate:stable
     container_name: frigate
+    ports:
+      - "127.0.0.1:8554:8554"
     restart: unless-stopped
     devices:
       - /dev/dri:/dev/dri
