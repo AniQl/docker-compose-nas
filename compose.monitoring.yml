@@ -1,5 +1,5 @@
 # Monitoring / Observability stack
-# Services: Netdata, Prometheus, Grafana, Grafana Image Renderer, Grafana Discord Daily
+# Services: Netdata, Prometheus, Grafana, Grafana Image Renderer, Grafana Discord Daily, Home Digest
 #
 # Required .env vars:
 #   GRAFANA_ADMIN_PASSWORD   — Grafana admin password
@@ -8,6 +8,8 @@
 #   GRAFANA_DASH_UID         — Dashboard UID to render panels from
 #   GRAFANA_PANEL_IDS        — Comma-separated panel IDs, or "all"
 #   SERVER_IP                — LAN IP of the host (for direct-port homepage links)
+#
+# Home Digest reads its own secrets from home-digest/.env (see home-digest/README.md).
 
 services:
 
@@ -130,7 +132,9 @@ services:
       DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL}"
       DASH_UID: "${GRAFANA_DASH_UID}"
       PANEL_IDS: "${GRAFANA_PANEL_IDS:-all}"
-      FROM: "now-12h"
+      PROMETHEUS_URL: "http://prometheus:9090"
+      GRAFANA_PUBLIC_URL: "https://grafana.${BASE_HOSTNAME}"
+      FROM: "now-24h"
       TO: "now"
     volumes:
       - ${CONFIG_ROOT:-.}/grafana-discord-daily:/app
@@ -151,9 +155,11 @@ services:
           echo \"DISCORD_WEBHOOK_URL=$$DISCORD_WEBHOOK_URL\"
           echo \"DASH_UID=$$DASH_UID\"
           echo \"PANEL_IDS=$$PANEL_IDS\"
+          echo \"PROMETHEUS_URL=$$PROMETHEUS_URL\"
+          echo \"GRAFANA_PUBLIC_URL=$$GRAFANA_PUBLIC_URL\"
           echo \"FROM=$$FROM\"
           echo \"TO=$$TO\"
-          echo '0 0,12 * * * root /usr/local/bin/python3 /app/post.py >> /app/cron.log 2>&1'
+          echo '0 7 * * * root /usr/local/bin/python3 /app/post.py >> /app/cron.log 2>&1'
         } > /etc/cron.d/post &&
 
         chmod 0644 /etc/cron.d/post &&
@@ -161,3 +167,31 @@ services:
       "
     depends_on:
       - grafana
+      - prometheus
+
+  home-digest:
+    build:
+      context: ${CONFIG_ROOT:-.}/home-digest
+    container_name: home-digest
+    user: "1000:1000"
+    restart: unless-stopped
+    env_file:
+      - ${CONFIG_ROOT:-.}/home-digest/.env
+    environment:
+      TZ: "${TIMEZONE}"
+    volumes:
+      - ${CONFIG_ROOT:-.}/home-digest/data:/data
+    networks:
+      - nas
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+
+networks:
+  nas:
+    external: true
+    name: docker-compose-nas
