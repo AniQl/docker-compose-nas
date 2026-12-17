@@ -57,3 +57,7 @@ home_server.zip
 /backup-config/backrest/
 /backup-config/rclone/
 /backup-config/restore/
+
+# ARTEX runtime data and keys
+/artex/data/
+/artex/keys/
