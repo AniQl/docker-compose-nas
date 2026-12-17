@@ -12,7 +12,7 @@ services:
 
   # ─── Traefik ──────────────────────────────────────────────────────────────
   # Changes vs upstream:
-  #   - Image bumped to 3.4
+  #   - Image pinned to v3.6.13 (Docker API negotiation for Docker Engine 29+)
   #   - CF_DNS_API_TOKEN / CF_ZONE_API_TOKEN env var names (Cloudflare plugin requires these)
   #   - Dashboard enabled (--api.insecure + --api.dashboard)
   #   - Debug log level
@@ -20,7 +20,7 @@ services:
   #   - Subdomain routing for dashboard via Traefik itself
   #   - Homepage widget
   traefik:
-    image: ghcr.io/traefik/traefik:3.4
+    image: ghcr.io/traefik/traefik:v3.6.13
     environment:
       # Traefik's Cloudflare DNS plugin expects CF_* names, not CLOUDFLARE_*
       CF_DNS_API_TOKEN: ${CLOUDFLARE_DNS_API_TOKEN}
