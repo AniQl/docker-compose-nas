@@ -155,3 +155,18 @@ services:
   prowlarr:
     healthcheck:
       interval: 1m
+
+  # ─── FlareSolverr ─────────────────────────────────────────────────────────
+  # Changes vs upstream:
+  #   - Memory cap (2g, no swap) so a runaway/hung Chromium cannot exhaust host RAM
+  #   - Healthcheck on /health; autoheal (AUTOHEAL_CONTAINER_LABEL=all) restarts the
+  #     container when a hung challenge stops /health from answering
+  flaresolverr:
+    mem_limit: 2g
+    memswap_limit: 2g
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "8", "http://127.0.0.1:8191/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
