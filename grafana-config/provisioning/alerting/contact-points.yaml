@@ -9,10 +9,27 @@ contactPoints:
         settings:
           url: "${DISCORD_WEBHOOK_URL}"
           title: |
-            {{ if eq .Status "firing" }}🔴 ALERT{{ else }}✅ RESOLVED{{ end }}: {{ .GroupLabels.alertname }}
+            {{- if eq .Status "firing" -}}
+            {{- if eq .GroupLabels.alertname "DatasourceNoData" -}}
+            ⚠️ NO DATA: {{ range .Alerts }}{{ if .Labels.rulename }}{{ .Labels.rulename }}{{ else }}{{ .Labels.alertname }}{{ end }}{{ end }}
+            {{- else -}}
+            🔴 ALERT: {{ .GroupLabels.alertname }}
+            {{- end -}}
+            {{- else -}}
+            ✅ RESOLVED: {{ range .Alerts }}{{ if .Labels.rulename }}{{ .Labels.rulename }}{{ else }}{{ .Labels.alertname }}{{ end }}{{ end }}
+            {{- end -}}
           message: |
-            {{ range .Alerts }}
+            {{- range .Alerts }}
+            {{- if eq .Labels.alertname "DatasourceNoData" }}
+            {{- if eq .Status "resolved" }}
+            **✅ Data available again for rule: {{ index .Labels "rulename" }}**
+            {{- else }}
+            **⚠️ No data for rule: {{ index .Labels "rulename" }}**
+            The datasource returned no data for this alert rule, so its state cannot be evaluated. Check Netdata/Prometheus and the alert query.
+            {{- end }}
+            {{- else }}
             **{{ .Annotations.summary }}**
             {{ .Annotations.description }}
-            {{ end }}
+            {{- end }}
+            {{- end }}
         disableResolveMessage: false
