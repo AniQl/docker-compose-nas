@@ -4,7 +4,6 @@
 # Profile-gated services: Cleanuparr, Cross-Seed, Stalled-Download-Cleaner.
 # Enable them by adding the profile name to COMPOSE_PROFILES in .env. Dispatcharr is always-on.
 #
-# Note: autobrr is now managed by the upstream base docker-compose.yml
 # Dispatcharr uses TIMEZONE and BASE_HOSTNAME from .env.
 #
 # Required .env vars:
