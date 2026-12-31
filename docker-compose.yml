@@ -543,6 +543,30 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
+  dispatcharr:
+    image: ghcr.io/dispatcharr/dispatcharr:latest
+    container_name: dispatcharr
+    restart: unless-stopped
+    ports:
+      - "9191:9191"
+    environment:
+      - TZ=${TIMEZONE}
+      - DISPATCHARR_TRUSTED_PROXIES=172.19.0.0/16
+    volumes:
+      - ${CONFIG_ROOT:-.}/dispatcharr:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.dispatcharr.rule=Host(`dispatcharr.${BASE_HOSTNAME}`)
+      - traefik.http.routers.dispatcharr.tls=true
+      - traefik.http.routers.dispatcharr.tls.certresolver=myresolver
+      - traefik.http.services.dispatcharr.loadbalancer.server.port=9191
+      - homepage.group=Media
+      - homepage.name=Dispatcharr
+      - homepage.icon=dispatcharr.png
+      - homepage.href=https://dispatcharr.${BASE_HOSTNAME}
+      - homepage.description=IPTV management
+      - homepage.weight=8
+
 networks:
   default:
     name: docker-compose-nas
