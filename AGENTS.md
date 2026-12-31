@@ -75,7 +75,7 @@ docker compose config --profiles
 ## Services (current merged config)
 
 - Ingress/dashboard: `traefik`, `homepage`, `autoheal`, `watchtower`
-- Media/download: `sonarr`, `radarr`, `bazarr`, `prowlarr`, `seerr`, `jellyfin`, `qbittorrent`, `vpn`, `unpackerr`, `flaresolverr`, `autobrr`, `cleanuparr`, `cross-seed`, `stalled-download-cleaner`
+- Media/download: `sonarr`, `radarr`, `bazarr`, `prowlarr`, `seerr`, `jellyfin`, `qbittorrent`, `vpn`, `unpackerr`, `flaresolverr`, `cleanuparr`, `cross-seed`, `stalled-download-cleaner`
 - Cloud: `nextcloud`, `nextcloud-db`, `nextcloud-redis`, `cloudflared`, `wgeasy`
 - AI: `ollama`, `open-webui`
 - Monitoring: `netdata`, `prometheus`, `grafana`, `grafana-image-renderer`, `grafana-discord-daily`

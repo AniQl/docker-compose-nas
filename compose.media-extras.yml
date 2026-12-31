@@ -4,7 +4,6 @@
 # All services here are profile-gated.
 # Enable them by adding to COMPOSE_PROFILES in .env.
 #
-# Note: autobrr is now managed by the upstream base docker-compose.yml
 #
 # Required .env vars:
 #   HUNTARR_HOSTNAME       — subdomain for Huntarr (e.g. huntarr.example.com)
