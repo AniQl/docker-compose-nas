@@ -5,6 +5,7 @@
 #   GRAFANA_ADMIN_PASSWORD   — Grafana admin password
 #   GRAFANA_TOKEN            — Grafana service account token (for Discord reporter)
 #   DISCORD_WEBHOOK_URL      — Discord webhook for daily panel posts
+#   HOME_AUTO_DISCORD_WEBHOOK_URL — Discord webhook for Grafana alert notifications (#infra_monitoring)
 #   GRAFANA_DASH_UID         — Dashboard UID to render panels from
 #   GRAFANA_PANEL_IDS        — Comma-separated panel IDs, or "all"
 #   SERVER_IP                — LAN IP of the host (for direct-port homepage links)
@@ -88,7 +89,8 @@ services:
       GF_RENDERING_SERVER_URL: "http://grafana-image-renderer:8081/render"
       GF_RENDERING_CALLBACK_URL: "http://grafana:3000/"
       GF_RENDERING_RENDERER_TOKEN: "${GRAFANA_RENDERER_TOKEN}"
-      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL}"
+      # Grafana alerts use the #infra_monitoring webhook; daily panels keep the shared DISCORD_WEBHOOK_URL.
+      DISCORD_WEBHOOK_URL: "${HOME_AUTO_DISCORD_WEBHOOK_URL}"
     volumes:
       - ${CONFIG_ROOT:-.}/grafana/data:/var/lib/grafana
       - ${CONFIG_ROOT:-.}/grafana-config/provisioning:/etc/grafana/provisioning

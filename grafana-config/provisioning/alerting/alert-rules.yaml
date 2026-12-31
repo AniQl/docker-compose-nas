@@ -64,7 +64,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
-          summary: "CPU usage above 85% on {{ $labels.instance }}"
+          summary: "CPU usage above 85%"
           description: "CPU usage has been above 85% for more than 5 minutes. Current value: {{ with $values.B }}{{ printf \"%.1f\" .Value }}{{ else }}N/A{{ end }}%"
         labels:
           severity: warning

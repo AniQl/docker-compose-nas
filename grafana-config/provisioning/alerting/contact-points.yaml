@@ -8,6 +8,8 @@ contactPoints:
         type: discord
         settings:
           url: "${DISCORD_WEBHOOK_URL}"
+          avatar_url: "https://cdn.jsdelivr.net/gh/selfhst/icons/png/grafana.png"
+          use_discord_username: false
           title: |
             {{- if eq .Status "firing" -}}
             {{- if eq .GroupLabels.alertname "DatasourceNoData" -}}
