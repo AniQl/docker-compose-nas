@@ -68,7 +68,7 @@ services:
       # Homepage
       homepage.group: "Utilities"
       homepage.name: "SnapOtter"
-      homepage.icon: "mdi-otter"
+      homepage.icon: "https://snapotter.com/logo.png"
       homepage.href: "https://snapotter.${BASE_HOSTNAME}"
       homepage.description: "File toolkit (images, video, PDF, AI)"
       homepage.weight: "11"
