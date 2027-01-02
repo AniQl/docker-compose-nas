@@ -96,6 +96,8 @@ Recommended baseline:
 | `paperless/consume` | Paperless | Inbound ingestion queue | A | Daily |
 | `paperless/export` | Paperless | Exported docs | A | Daily |
 | `immich/postgresql` | Immich | Postgres database files | A | Daily |
+| `snapotter/data` | SnapOtter | Settings, user files, AI bundles (bundles re-downloadable) | A/B | Daily |
+| `snapotter/workspace` | SnapOtter | Temporary processing files and job outputs (auto-cleaned) | Skip | — |
 
 ## Named Docker Volumes
 
@@ -113,6 +115,8 @@ If these are kept as named volumes, include them in backup jobs. Alternative: mi
 | `ollama-data` | Ollama | Model blobs and metadata | B | Weekly |
 | `openwebui-data` | Open WebUI | User state/chats/config | A | Daily |
 | `immich-model-cache` | Immich ML | Rebuildable cache, optional backup | B | Weekly or skip |
+| `snapotter-pgdata` | SnapOtter PostgreSQL | Database state (users, settings, pipelines, jobs) | A | Daily |
+| `snapotter-redisdata` | SnapOtter Redis | Durable job queue (AOF) | A | Daily |
 
 ## Large External Data Roots
 
@@ -132,7 +136,7 @@ For fastest rebuild with acceptable data risk, never skip these:
 1. `.env` and all app `*.env` secret files.
 2. `letsencrypt/` and `${CLOUDFLARED_DIR}`.
 3. `sonarr/`, `radarr/`, `prowlarr/`, `qbittorrent/`, `seerr/`, `homeassistant/`, `vaultwarden/vw-data`.
-4. Any active DB-backed app state (`paperless`, `immich`, `nextcloud`, `tandoor`, `joplin`).
+4. Any active DB-backed app state (`paperless`, `immich`, `nextcloud`, `tandoor`, `joplin`, `snapotter`).
 
 ## Verification Policy
 
