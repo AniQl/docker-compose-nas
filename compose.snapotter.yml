@@ -1,0 +1,111 @@
+# SnapOtter — self-hosted file toolkit (images, video, audio, PDF, files, local AI)
+# Services: SnapOtter app, PostgreSQL 17, Redis 8
+#
+# Required .env vars:
+#   SNAPOTTER_DB_PASSWORD      — PostgreSQL owner password (boot/migrations)
+#   SNAPOTTER_DB_APP_PASSWORD  — PostgreSQL runtime role password
+#
+# Optional .env vars:
+#   SNAPOTTER_DEFAULT_PASSWORD — initial admin password seeded on first boot
+#                                (default: admin; forced change on first login)
+#
+# Routing: https://snapotter.${BASE_HOSTNAME} via Traefik (web-secure, myresolver).
+# No host ports are published. Telemetry is disabled.
+# AI bundles are opt-in from Settings -> AI Features (CPU only; no NVIDIA GPU here).
+
+x-snapotter-logging: &snapotter-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+
+  snapotter:
+    image: snapotter/snapotter:2.4.0
+    container_name: snapotter
+    restart: unless-stopped
+    depends_on:
+      snapotter-postgres:
+        condition: service_healthy
+      snapotter-redis:
+        condition: service_healthy
+    environment:
+      TZ: "${TIMEZONE}"
+      PUID: "${USER_ID:-1000}"
+      PGID: "${GROUP_ID:-1000}"
+      AUTH_ENABLED: "true"
+      DEFAULT_USERNAME: "admin"
+      DEFAULT_PASSWORD: "${SNAPOTTER_DEFAULT_PASSWORD:-admin}"
+      DATABASE_URL: "postgres://snapotter_app:${SNAPOTTER_DB_APP_PASSWORD:?Set SNAPOTTER_DB_APP_PASSWORD in .env}@snapotter-postgres:5432/snapotter"
+      DATABASE_MIGRATION_URL: "postgres://snapotter:${SNAPOTTER_DB_PASSWORD:?Set SNAPOTTER_DB_PASSWORD in .env}@snapotter-postgres:5432/snapotter"
+      REDIS_URL: "redis://snapotter-redis:6379"
+      SNAPOTTER_TELEMETRY: "0"
+    volumes:
+      - ${CONFIG_ROOT:-.}/snapotter/data:/data
+      - ${CONFIG_ROOT:-.}/snapotter/workspace:/tmp/workspace
+    shm_size: "2gb"
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4G
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:1349/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    logging: *snapotter-logging
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "docker-compose-nas"
+      traefik.http.routers.snapotter.rule: "Host(`snapotter.${BASE_HOSTNAME}`)"
+      traefik.http.routers.snapotter.entrypoints: "web-secure"
+      traefik.http.routers.snapotter.tls: "true"
+      traefik.http.routers.snapotter.tls.certresolver: "myresolver"
+      traefik.http.services.snapotter.loadbalancer.server.port: "1349"
+      # Homepage
+      homepage.group: "Utilities"
+      homepage.name: "SnapOtter"
+      homepage.icon: "mdi-otter"
+      homepage.href: "https://snapotter.${BASE_HOSTNAME}"
+      homepage.description: "File toolkit (images, video, PDF, AI)"
+      homepage.weight: "11"
+
+  snapotter-postgres:
+    image: postgres:17-alpine
+    container_name: snapotter-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "snapotter"
+      POSTGRES_PASSWORD: "${SNAPOTTER_DB_PASSWORD:?Set SNAPOTTER_DB_PASSWORD in .env}"
+      POSTGRES_DB: "snapotter"
+    volumes:
+      - snapotter-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U snapotter -d snapotter"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    logging: *snapotter-logging
+
+  snapotter-redis:
+    image: redis:8-alpine
+    container_name: snapotter-redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - snapotter-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    logging: *snapotter-logging
+
+volumes:
+  snapotter-pgdata:
+  snapotter-redisdata:
